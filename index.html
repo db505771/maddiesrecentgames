@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Continue Playing</title>
-<!-- GOOGLE FONTS ARE LOADED AUTOMATICALLY FROM THE URL -->
 <style>
 :root{
   --color1:#FFFFFF;
@@ -209,20 +208,20 @@ select option{
 <body>
 <div class="page">
   <div class="topBar">
-    <div class="title">
-      Top Games Played
-    </div>
-    <select id="filter" onchange="changeFilter()">
-      <option value="day">Day</option>
-      <option value="week">Week</option>
-      <option value="month">Month</option>
-      <option value="all">All</option>
-    </select>
+<div class="title">
+  Top Games Played
+</div>
+<select id="filter" onchange="changeFilter()">
+  <option value="day">Day</option>
+  <option value="week">Week</option>
+  <option value="month">Month</option>
+  <option value="all">All</option>
+</select>
   </div>
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* URL COLOR AND GOOGLE FONT CUSTOMIZATION */
+/* URL COLOR AND FONT CUSTOMIZATION */
 function getHexColor(value,fallback){
   if(!value) return fallback;
   value=value.trim().replace(/^#/,"");
@@ -234,11 +233,11 @@ function getHexColor(value,fallback){
   }
   return fallback;
 }
-/* DECODE FONT NAMES */
+/* GOOGLE FONTS LOADER */
 function getFont(value,fallback){
   if(!value) return fallback;
   try{
-    value=decodeURIComponent(value.replace(/\+/g," ").trim());
+    value=decodeURIComponent(value.trim().replace(/\+/g," "));
   }catch(e){
     return fallback;
   }
@@ -247,9 +246,10 @@ function getFont(value,fallback){
   }
   return value;
 }
-/* IDENTIFY CSS GENERIC FONTS */
-function isGenericFont(font){
-  const genericFonts=[
+function loadGoogleFont(fontName){
+  if(!fontName) return;
+  const normalized = fontName.trim();
+  const genericFonts = [
     "serif",
     "sans-serif",
     "monospace",
@@ -264,44 +264,28 @@ function isGenericFont(font){
     "math",
     "fangsong"
   ];
-  return genericFonts.includes(font.toLowerCase());
-}
-/* CREATE A SAFE CSS FONT FAMILY VALUE */
-function cssFontValue(font){
-  if(isGenericFont(font)){
-    return font;
-  }
-  return '"' + font.replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"';
-}
-/* LOAD GOOGLE FONTS */
-function loadGoogleFonts(font1,font2){
-  const fontNames=[font1,font2];
-  const googleFonts=[...new Set(
-    fontNames.filter(font =>
-      font &&
-      !isGenericFont(font)
-    )
-  )];
-  let fontLink=document.getElementById("google-fonts");
-  if(!fontLink){
-    fontLink=document.createElement("link");
-    fontLink.id="google-fonts";
-    fontLink.rel="stylesheet";
-    document.head.appendChild(fontLink);
-  }
-  if(googleFonts.length===0){
-    fontLink.removeAttribute("href");
+  if(genericFonts.includes(normalized.toLowerCase())){
     return;
   }
-  const families=googleFonts.map(font=>{
-    return "family="+encodeURIComponent(font.replace(/ /g,"+"))+":wght@400;500;600;700;800";
-  });
-  fontLink.href=
-    "https://fonts.googleapis.com/css2?"+
-    families.join("&")+
+  const fontId = "google-font-" + normalized
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-");
+  if(document.getElementById(fontId)){
+    return;
+  }
+  const link = document.createElement("link");
+  link.id = fontId;
+  link.rel = "stylesheet";
+  const encodedFont = normalized
+    .split(" ")
+    .map(encodeURIComponent)
+    .join("+");
+  link.href =
+    "https://fonts.googleapis.com/css2?family=" +
+    encodedFont +
     "&display=swap";
+  document.head.appendChild(link);
 }
-/* APPLY URL SETTINGS */
 function applyURLColors(){
   const defaults=[
     "#FFFFFF",
@@ -319,24 +303,22 @@ function applyURLColors(){
   ];
   const font1=getFont(values[4],"system-ui");
   const font2=getFont(values[5],"sans-serif");
+  /* Load selected Google Font */
+  loadGoogleFont(font1);
   const root=document.documentElement;
   root.style.setProperty("--color1",colors[0]);
   root.style.setProperty("--color2",colors[1]);
   root.style.setProperty("--color3",colors[2]);
   root.style.setProperty("--color4",colors[3]);
-  root.style.setProperty("--font1",cssFontValue(font1));
-  root.style.setProperty("--font2",cssFontValue(font2));
-  /* LOAD THE SELECTED GOOGLE FONTS */
-  loadGoogleFonts(font1,font2);
+  root.style.setProperty("--font1",`"${font1}"`);
+  root.style.setProperty("--font2",font2.toLowerCase() === "sans-serif" ? "sans-serif" : `"${font2}"`);
 }
-/* APPLY SETTINGS ON PAGE LOAD */
 applyURLColors();
-/* UPDATE SETTINGS WHEN URL HASH CHANGES */
 window.addEventListener("hashchange",applyURLColors);
 const API = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
 let games = [];
 let userChangedFilter = false;
-/* CHECK WHETHER THERE ARE GAMES TODAY */
+// CHECK WHETHER THERE ARE GAMES TODAY
 function hasPlayedToday(){
   const now = new Date();
   return games.some(g => {
@@ -349,7 +331,7 @@ function hasPlayedToday(){
     );
   });
 }
-/* AUTOMATIC DEFAULT VIEW */
+// AUTOMATIC DEFAULT VIEW
 function setDefaultFilter(){
   if(userChangedFilter) return;
   const filter = document.getElementById("filter");
@@ -359,7 +341,7 @@ function setDefaultFilter(){
     filter.value = "week";
   }
 }
-/* LOAD CACHE */
+// LOAD CACHE
 const cachedData = localStorage.getItem("roblox_games_cache");
 if(cachedData){
   try{
@@ -368,7 +350,7 @@ if(cachedData){
     renderGames();
   }catch(e){}
 }
-/* LOAD FRESH DATA */
+// LOAD FRESH DATA
 async function loadGames(){
   try{
     const res = await fetch(API);
@@ -383,14 +365,14 @@ async function loadGames(){
     console.error("Failed to fetch game data:",err);
   }
 }
-/* CHANGE FILTER */
+// CHANGE FILTER
 function changeFilter(){
   userChangedFilter = true;
   const row = document.getElementById("gamesRow");
   row.scrollLeft = 0;
   renderGames();
 }
-/* RENDER GAMES */
+// RENDER GAMES
 function renderGames(){
   const row = document.getElementById("gamesRow");
   const filter = document.getElementById("filter").value;
@@ -415,7 +397,7 @@ function renderGames(){
     }
     return true;
   });
-  /* STREAK CALCULATION */
+  // STREAK CALCULATION
   const streakMapping = {};
   const gameDates = {};
   games.forEach(g => {
@@ -460,7 +442,7 @@ function renderGames(){
     }
     streakMapping[id] = streak;
   });
-  /* MERGE DUPLICATES */
+  // MERGE DUPLICATES
   const merged = {};
   filtered.forEach(g => {
     if(!merged[g.id]){
@@ -473,7 +455,7 @@ function renderGames(){
   });
   filtered = Object.values(merged);
   filtered.sort((a,b) => b.minutes-a.minutes);
-  /* DISPLAY GAMES */
+  // DISPLAY GAMES
   let htmlString = "";
   filtered.forEach(g => {
     const hours = Math.floor(g.minutes/60);
@@ -513,9 +495,9 @@ function renderGames(){
   row.innerHTML = htmlString ||
     '<div style="color:var(--color4);font-size:14px;padding:10px;">No history found.</div>';
 }
-/* INITIAL LOAD */
+// INITIAL LOAD
 loadGames();
-/* REFRESH EVERY MINUTE */
+// REFRESH EVERY MINUTE
 setInterval(loadGames,60000);
 </script>
 </body>
