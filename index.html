@@ -8,6 +8,14 @@
 />
 <title>Continue Playing</title>
 <style>
+:root{
+  --color1:#FFFFFF;
+  --color2:#FFFFFF;
+  --color3:#AAAAAA;
+  --color4:#666666;
+  --font1:system-ui;
+  --font2:sans-serif;
+}
 html,
 body{
   margin:0;
@@ -16,7 +24,7 @@ body{
   overflow:hidden;
   background:transparent;
   color:white;
-  font-family:Arial, sans-serif;
+  font-family:var(--font1),var(--font2);
 }
 /* PAGE */
 .page{
@@ -32,8 +40,8 @@ body{
 .title{
   font-size:24px;
   font-weight:700;
-  color:var(--color1);
   display:inline-block;
+  color:var(--color1);
   background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
   -webkit-background-clip:text;
   background-clip:text;
@@ -46,6 +54,10 @@ select{
   -moz-appearance:none;
   background:transparent;
   color:var(--color1);
+  background-image:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
   border:none;
   border-radius:999px;
   height:32px;
@@ -57,16 +69,14 @@ select{
   outline:none;
   cursor:pointer;
   flex-shrink:0;
-  background-image:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  font-family:var(--font1),var(--font2);
 }
 /* DROPDOWN OPTIONS */
 select option{
   background:#222222;
   color:var(--color1);
   -webkit-text-fill-color:var(--color1);
+  font-family:var(--font1),var(--font2);
 }
 /* GAME ROW */
 .gamesRow{
@@ -163,23 +173,11 @@ select option{
 .hoursPlayed{
   margin-top:5px;
   color:var(--color3);
+  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
   font-size:12px;
-  display:inline-block;
-  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-}
-/* EMPTY HISTORY */
-.emptyHistory{
-  color:var(--color3);
-  font-size:14px;
-  padding:10px;
-  display:inline-block;
-  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
 }
 /* MOBILE */
 @media(max-width:600px){
@@ -226,37 +224,53 @@ select option{
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* FOUR-COLOR URL SYSTEM */
-function getHexColor(value, fallback){
+/* URL COLOR AND FONT CUSTOMIZATION */
+function getHexColor(value,fallback){
   if(!value) return fallback;
-  value = value.trim().replace(/^#/,"");
+  value=value.trim().replace(/^#/,"");
   if(/^[0-9a-fA-F]{3}$/.test(value)){
-    value = value.split("").map(c => c+c).join("");
+    value=value.split("").map(c=>c+c).join("");
   }
   if(/^[0-9a-fA-F]{6}$/.test(value)){
-    return "#" + value.toUpperCase();
+    return "#"+value.toUpperCase();
   }
   return fallback;
 }
+function getFont(value,fallback){
+  if(!value) return fallback;
+  try{
+    value=decodeURIComponent(value.trim());
+  }catch(e){
+    return fallback;
+  }
+  if(!value || /[;{}<>]/.test(value)){
+    return fallback;
+  }
+  return value;
+}
 function applyURLColors(){
-  const defaults = [
+  const defaults=[
     "#FFFFFF",
     "#FFFFFF",
     "#AAAAAA",
     "#666666"
   ];
-  const hash = window.location.hash.replace(/^#/,"");
-  const values = hash.split("/");
-  const colors = [
+  const hash=window.location.hash.replace(/^#/,"");
+  const values=hash.split("/");
+  const colors=[
     getHexColor(values[0],defaults[0]),
     getHexColor(values[1],defaults[1]),
     getHexColor(values[2],defaults[2]),
     getHexColor(values[3],defaults[3])
   ];
+  const font1=getFont(values[4],"system-ui");
+  const font2=getFont(values[5],"sans-serif");
   document.documentElement.style.setProperty("--color1",colors[0]);
   document.documentElement.style.setProperty("--color2",colors[1]);
   document.documentElement.style.setProperty("--color3",colors[2]);
   document.documentElement.style.setProperty("--color4",colors[3]);
+  document.documentElement.style.setProperty("--font1",`"${font1}"`);
+  document.documentElement.style.setProperty("--font2",`"${font2}"`);
 }
 applyURLColors();
 window.addEventListener("hashchange",applyURLColors);
@@ -438,7 +452,7 @@ function renderGames(){
     `;
   });
   row.innerHTML = htmlString ||
-    '<div class="emptyHistory">No history found.</div>';
+    '<div style="color:var(--color4);font-size:14px;padding:10px;">No history found.</div>';
 }
 // INITIAL LOAD
 loadGames();
