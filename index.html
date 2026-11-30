@@ -44,9 +44,9 @@ select{
   appearance:none;
   -webkit-appearance:none;
   -moz-appearance:none;
-  background:transparent;
+  background:rgba(34,34,34,0.6);
   color:var(--color3);
-  border:none;
+  border:1px solid rgba(255,255,255,0.15);
   border-radius:999px;
   height:32px;
   padding:0 14px;
@@ -57,17 +57,13 @@ select{
   outline:none;
   cursor:pointer;
   flex-shrink:0;
-  display:inline-block;
-  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  -webkit-text-fill-color: var(--color3);
 }
 /* DROPDOWN OPTIONS */
 select option{
   background:#222222;
-  color:var(--color3);
-  -webkit-text-fill-color:initial;
+  color:#ffffff;
+  -webkit-text-fill-color: #ffffff;
 }
 /* GAME ROW */
 .gamesRow{
