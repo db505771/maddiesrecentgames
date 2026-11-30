@@ -16,7 +16,7 @@ body{
   overflow:hidden;
   background:transparent;
   color:white;
-  font-family:Arial, sans-serif;
+  font-family: var(--font1, Arial), var(--font2, sans-serif);
 }
 /* PAGE */
 .page{
@@ -57,11 +57,17 @@ select{
   outline:none;
   cursor:pointer;
   flex-shrink:0;
+  display:inline-block;
+  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
 }
 /* DROPDOWN OPTIONS */
 select option{
   background:#222222;
   color:var(--color3);
+  -webkit-text-fill-color:initial;
 }
 /* GAME ROW */
 .gamesRow{
@@ -209,20 +215,20 @@ select option{
 <body>
 <div class="page">
   <div class="topBar">
-<div class="title">
-  Top Games Played
-</div>
-<select id="filter" onchange="changeFilter()">
-  <option value="day">Day</option>
-  <option value="week">Week</option>
-  <option value="month">Month</option>
-  <option value="all">All</option>
-</select>
+    <div class="title">
+      Top Games Played
+    </div>
+    <select id="filter" onchange="changeFilter()">
+      <option value="day">Day</option>
+      <option value="week">Week</option>
+      <option value="month">Month</option>
+      <option value="all">All</option>
+    </select>
   </div>
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* FOUR-COLOR URL SYSTEM */
+/* COLOR & FONT URL SYSTEM */
 function getHexColor(value, fallback){
   if(!value) return fallback;
   value = value.trim().replace(/^#/,"");
@@ -249,10 +255,17 @@ function applyURLColors(){
     getHexColor(values[2],defaults[2]),
     getHexColor(values[3],defaults[3])
   ];
+  
+  // Font parameters after 2nd grey color
+  const font1 = values[4] ? decodeURIComponent(values[4]) : "Arial";
+  const font2 = values[5] ? decodeURIComponent(values[5]) : "sans-serif";
+
   document.documentElement.style.setProperty("--color1",colors[0]);
   document.documentElement.style.setProperty("--color2",colors[1]);
   document.documentElement.style.setProperty("--color3",colors[2]);
   document.documentElement.style.setProperty("--color4",colors[3]);
+  document.documentElement.style.setProperty("--font1",font1);
+  document.documentElement.style.setProperty("--font2",font2);
 }
 applyURLColors();
 window.addEventListener("hashchange",applyURLColors);
