@@ -9,11 +9,7 @@
 <title>Continue Playing</title>
 <style>
 :root{
-  --color1:#FFFFFF;
-  --color2:#FFFFFF;
-  --color3:#AAAAAA;
-  --color4:#666666;
-  --font1:system-ui;
+  --font1:Arial, sans-serif;
   --font2:sans-serif;
 }
 html,
@@ -40,12 +36,7 @@ body{
 .title{
   font-size:24px;
   font-weight:700;
-  display:inline-block;
-  color:var(--color1);
-  background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
 }
 /* TOGGLE */
 select{
@@ -53,11 +44,7 @@ select{
   -webkit-appearance:none;
   -moz-appearance:none;
   background:transparent;
-  color:var(--color1);
-  background-image:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   border:none;
   border-radius:999px;
   height:32px;
@@ -69,14 +56,11 @@ select{
   outline:none;
   cursor:pointer;
   flex-shrink:0;
-  font-family:var(--font1),var(--font2);
 }
 /* DROPDOWN OPTIONS */
 select option{
   background:#222222;
-  color:var(--color1);
-  -webkit-text-fill-color:var(--color1);
-  font-family:var(--font1),var(--font2);
+  color:white;
 }
 /* GAME ROW */
 .gamesRow{
@@ -159,11 +143,7 @@ select option{
   font-size:14px;
   font-weight:600;
   line-height:1.2;
-  color:var(--color1);
-  background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   display:-webkit-box;
   -webkit-line-clamp:2;
   -webkit-box-orient:vertical;
@@ -172,11 +152,7 @@ select option{
 }
 .hoursPlayed{
   margin-top:5px;
-  color:var(--color3);
-  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   font-size:12px;
 }
 /* MOBILE */
@@ -224,18 +200,7 @@ select option{
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* URL COLOR AND FONT CUSTOMIZATION */
-function getHexColor(value,fallback){
-  if(!value) return fallback;
-  value=value.trim().replace(/^#/,"");
-  if(/^[0-9a-fA-F]{3}$/.test(value)){
-    value=value.split("").map(c=>c+c).join("");
-  }
-  if(/^[0-9a-fA-F]{6}$/.test(value)){
-    return "#"+value.toUpperCase();
-  }
-  return fallback;
-}
+/* URL FONT CUSTOMIZATION */
 function getFont(value,fallback){
   if(!value) return fallback;
   try{
@@ -250,12 +215,8 @@ function getFont(value,fallback){
   }
   return value;
 }
-/* LOAD ANY GOOGLE FONT BY NAME */
-function loadGoogleFont(fontName){
-  if(!fontName) return;
-  let family=fontName.trim();
-  /* CSS generic names are not Google Font names */
-  const genericFonts=[
+function isGenericFont(font){
+  return [
     "serif",
     "sans-serif",
     "monospace",
@@ -269,16 +230,21 @@ function loadGoogleFont(fontName){
     "emoji",
     "math",
     "fangsong"
-  ];
-  /* Give cursive a real Google Font */
-  if(family.toLowerCase()==="cursive"){
-    family="Dancing Script";
+  ].includes(font.toLowerCase());
+}
+function resolveFont(font){
+  /* Use a real font for the generic cursive option */
+  if(font.toLowerCase()==="cursive"){
+    return "Dancing Script";
   }
-  /* Other generic families use browser defaults */
-  else if(genericFonts.includes(family.toLowerCase())){
+  return font;
+}
+function loadGoogleFont(font){
+  const resolved=resolveFont(font);
+  if(isGenericFont(font)){
     return;
   }
-  const encoded=encodeURIComponent(family)
+  const encoded=encodeURIComponent(resolved)
     .replace(/%20/g,"+");
   const id="google-font-"+encoded;
   if(document.getElementById(id)){
@@ -293,58 +259,22 @@ function loadGoogleFont(fontName){
     "&display=swap";
   document.head.appendChild(link);
 }
-/* FORMAT FONT NAME FOR CSS */
-function formatFont(fontName){
-  let family=fontName.trim();
-  if(family.toLowerCase()==="cursive"){
-    family="Dancing Script";
-  }
-  const genericFonts=[
-    "serif",
-    "sans-serif",
-    "monospace",
-    "cursive",
-    "fantasy",
-    "system-ui",
-    "ui-serif",
-    "ui-sans-serif",
-    "ui-monospace",
-    "ui-rounded",
-    "emoji",
-    "math",
-    "fangsong"
-  ];
-  if(genericFonts.includes(family.toLowerCase())){
-    return family;
+function formatFont(font){
+  const resolved=resolveFont(font);
+  if(isGenericFont(font)){
+    return resolved;
   }
   return '"'+
-    family.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+
+    resolved.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+
     '"';
 }
-/* APPLY URL COLORS AND FONTS */
-function applyURLColors(){
-  const defaults=[
-    "#FFFFFF",
-    "#FFFFFF",
-    "#AAAAAA",
-    "#666666"
-  ];
+function applyURLFonts(){
   const hash=window.location.hash.replace(/^#/,"");
   const values=hash.split("/");
-  const colors=[
-    getHexColor(values[0],defaults[0]),
-    getHexColor(values[1],defaults[1]),
-    getHexColor(values[2],defaults[2]),
-    getHexColor(values[3],defaults[3])
-  ];
-  const font1=getFont(values[4],"system-ui");
+  const font1=getFont(values[4],"Arial");
   const font2=getFont(values[5],"sans-serif");
   loadGoogleFont(font1);
   loadGoogleFont(font2);
-  document.documentElement.style.setProperty("--color1",colors[0]);
-  document.documentElement.style.setProperty("--color2",colors[1]);
-  document.documentElement.style.setProperty("--color3",colors[2]);
-  document.documentElement.style.setProperty("--color4",colors[3]);
   document.documentElement.style.setProperty(
     "--font1",
     formatFont(font1)
@@ -354,8 +284,8 @@ function applyURLColors(){
     formatFont(font2)
   );
 }
-applyURLColors();
-window.addEventListener("hashchange",applyURLColors);
+applyURLFonts();
+window.addEventListener("hashchange",applyURLFonts);
 const API = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
 let games = [];
 let userChangedFilter = false;
@@ -534,7 +464,7 @@ function renderGames(){
     `;
   });
   row.innerHTML = htmlString ||
-    '<div style="color:var(--color4);font-size:14px;padding:10px;">No history found.</div>';
+    '<div style="color:#666;font-size:14px;padding:10px;">No history found.</div>';
 }
 // INITIAL LOAD
 loadGames();
