@@ -8,14 +8,6 @@
 />
 <title>Continue Playing</title>
 <style>
-:root{
-  --color1:#FFFFFF;
-  --color2:#FFFFFF;
-  --color3:#AAAAAA;
-  --color4:#666666;
-  --font1:system-ui;
-  --font2:sans-serif;
-}
 html,
 body{
   margin:0;
@@ -24,7 +16,7 @@ body{
   overflow:hidden;
   background:transparent;
   color:white;
-  font-family:var(--font1),var(--font2);
+  font-family:Arial, sans-serif;
 }
 /* PAGE */
 .page{
@@ -40,12 +32,7 @@ body{
 .title{
   font-size:24px;
   font-weight:700;
-  display:inline-block;
-  color:var(--color1);
-  background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
 }
 /* TOGGLE */
 select{
@@ -53,11 +40,7 @@ select{
   -webkit-appearance:none;
   -moz-appearance:none;
   background:transparent;
-  color:var(--color1);
-  background-image:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   border:none;
   border-radius:999px;
   height:32px;
@@ -69,14 +52,11 @@ select{
   outline:none;
   cursor:pointer;
   flex-shrink:0;
-  font-family:var(--font1),var(--font2);
 }
 /* DROPDOWN OPTIONS */
 select option{
   background:#222222;
-  color:var(--color1);
-  -webkit-text-fill-color:var(--color1);
-  font-family:var(--font1),var(--font2);
+  color:white;
 }
 /* GAME ROW */
 .gamesRow{
@@ -159,11 +139,7 @@ select option{
   font-size:14px;
   font-weight:600;
   line-height:1.2;
-  color:var(--color1);
-  background:linear-gradient(90deg,var(--color1) 0%,var(--color2) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   display:-webkit-box;
   -webkit-line-clamp:2;
   -webkit-box-orient:vertical;
@@ -172,11 +148,7 @@ select option{
 }
 .hoursPlayed{
   margin-top:5px;
-  color:var(--color3);
-  background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
+  color:white;
   font-size:12px;
 }
 /* MOBILE */
@@ -224,102 +196,6 @@ select option{
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* URL COLOR AND FONT CUSTOMIZATION */
-function getHexColor(value,fallback){
-  if(!value) return fallback;
-  value=value.trim().replace(/^#/,"");
-  if(/^[0-9a-fA-F]{3}$/.test(value)){
-    value=value.split("").map(c=>c+c).join("");
-  }
-  if(/^[0-9a-fA-F]{6}$/.test(value)){
-    return "#"+value.toUpperCase();
-  }
-  return fallback;
-}
-function getFont(value,fallback){
-  if(!value) return fallback;
-  try{
-    value=decodeURIComponent(value.trim());
-  }catch(e){
-    return fallback;
-  }
-  if(!value || /[;{}<>]/.test(value)){
-    return fallback;
-  }
-  return value;
-}
-/* LOAD A FONT FROM GOOGLE FONTS */
-function loadGoogleFont(fontName){
-  if(!fontName) return;
-  const genericFonts = [
-    "serif",
-    "sans-serif",
-    "monospace",
-    "cursive",
-    "fantasy",
-    "system-ui",
-    "ui-serif",
-    "ui-sans-serif",
-    "ui-monospace",
-    "ui-rounded",
-    "emoji",
-    "math",
-    "fangsong"
-  ];
-  if(genericFonts.includes(fontName.toLowerCase())){
-    return;
-  }
-  const existing = document.getElementById(
-    "google-font-" + fontName.replace(/[^a-zA-Z0-9]/g,"-")
-  );
-  if(existing) return;
-  const link = document.createElement("link");
-  link.id = "google-font-" + fontName.replace(/[^a-zA-Z0-9]/g,"-");
-  link.rel = "stylesheet";
-  const encodedFont = encodeURIComponent(fontName)
-    .replace(/%20/g,"+");
-  link.href =
-    "https://fonts.googleapis.com/css2?family=" +
-    encodedFont +
-    ":wght@400;500;600;700;800&display=swap";
-  document.head.appendChild(link);
-}
-function applyURLColors(){
-  const defaults=[
-    "#FFFFFF",
-    "#FFFFFF",
-    "#AAAAAA",
-    "#666666"
-  ];
-  const hash=window.location.hash.replace(/^#/,"");
-  const values=hash.split("/");
-  const colors=[
-    getHexColor(values[0],defaults[0]),
-    getHexColor(values[1],defaults[1]),
-    getHexColor(values[2],defaults[2]),
-    getHexColor(values[3],defaults[3])
-  ];
-  const font1=getFont(values[4],"system-ui");
-  const font2=getFont(values[5],"sans-serif");
-  document.documentElement.style.setProperty("--color1",colors[0]);
-  document.documentElement.style.setProperty("--color2",colors[1]);
-  document.documentElement.style.setProperty("--color3",colors[2]);
-  document.documentElement.style.setProperty("--color4",colors[3]);
-  /* Load both selected fonts */
-  loadGoogleFont(font1);
-  loadGoogleFont(font2);
-  /* Apply fonts */
-  document.documentElement.style.setProperty(
-    "--font1",
-    `"${font1.replace(/\\/g,"\\\\").replace(/"/g,'\\"')}"`
-  );
-  document.documentElement.style.setProperty(
-    "--font2",
-    `"${font2.replace(/\\/g,"\\\\").replace(/"/g,'\\"')}"`
-  );
-}
-applyURLColors();
-window.addEventListener("hashchange",applyURLColors);
 const API = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
 let games = [];
 let userChangedFilter = false;
@@ -498,7 +374,7 @@ function renderGames(){
     `;
   });
   row.innerHTML = htmlString ||
-    '<div style="color:var(--color4);font-size:14px;padding:10px;">No history found.</div>';
+    '<div style="color:#666;font-size:14px;padding:10px;">No history found.</div>';
 }
 // INITIAL LOAD
 loadGames();
