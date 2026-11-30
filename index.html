@@ -250,8 +250,11 @@ function getFont(value,fallback){
   }
   return value;
 }
-/* RECOGNIZE CSS GENERIC FONT FAMILIES */
-function isGenericFont(font){
+/* LOAD ANY GOOGLE FONT BY NAME */
+function loadGoogleFont(fontName){
+  if(!fontName) return;
+  let family=fontName.trim();
+  /* CSS generic names are not Google Font names */
   const genericFonts=[
     "serif",
     "sans-serif",
@@ -267,37 +270,56 @@ function isGenericFont(font){
     "math",
     "fangsong"
   ];
-  return genericFonts.includes(font.trim().toLowerCase());
-}
-/* FORMAT FONT NAMES CORRECTLY FOR CSS */
-function formatFont(font){
-  font=font.trim();
-  if(isGenericFont(font)){
-    return font;
+  /* Give cursive a real Google Font */
+  if(family.toLowerCase()==="cursive"){
+    family="Dancing Script";
   }
-  return '"' +
-    font.replace(/\\/g,"\\\\").replace(/"/g,'\\"') +
-    '"';
-}
-/* LOAD GOOGLE FONTS AUTOMATICALLY */
-function loadGoogleFont(font){
-  if(!font || isGenericFont(font)){
+  /* Other generic families use browser defaults */
+  else if(genericFonts.includes(family.toLowerCase())){
     return;
   }
-  const encodedFont=encodeURIComponent(font)
+  const encoded=encodeURIComponent(family)
     .replace(/%20/g,"+");
-  const linkId="google-font-"+encodedFont;
-  if(document.getElementById(linkId)){
+  const id="google-font-"+encoded;
+  if(document.getElementById(id)){
     return;
   }
   const link=document.createElement("link");
-  link.id=linkId;
+  link.id=id;
   link.rel="stylesheet";
   link.href=
     "https://fonts.googleapis.com/css2?family="+
-    encodedFont+
+    encoded+
     "&display=swap";
   document.head.appendChild(link);
+}
+/* FORMAT FONT NAME FOR CSS */
+function formatFont(fontName){
+  let family=fontName.trim();
+  if(family.toLowerCase()==="cursive"){
+    family="Dancing Script";
+  }
+  const genericFonts=[
+    "serif",
+    "sans-serif",
+    "monospace",
+    "cursive",
+    "fantasy",
+    "system-ui",
+    "ui-serif",
+    "ui-sans-serif",
+    "ui-monospace",
+    "ui-rounded",
+    "emoji",
+    "math",
+    "fangsong"
+  ];
+  if(genericFonts.includes(family.toLowerCase())){
+    return family;
+  }
+  return '"'+
+    family.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+
+    '"';
 }
 /* APPLY URL COLORS AND FONTS */
 function applyURLColors(){
@@ -317,15 +339,12 @@ function applyURLColors(){
   ];
   const font1=getFont(values[4],"system-ui");
   const font2=getFont(values[5],"sans-serif");
-  /* LOAD CUSTOM GOOGLE FONTS */
   loadGoogleFont(font1);
   loadGoogleFont(font2);
-  /* APPLY COLORS */
   document.documentElement.style.setProperty("--color1",colors[0]);
   document.documentElement.style.setProperty("--color2",colors[1]);
   document.documentElement.style.setProperty("--color3",colors[2]);
   document.documentElement.style.setProperty("--color4",colors[3]);
-  /* APPLY BOTH FONT FAMILIES */
   document.documentElement.style.setProperty(
     "--font1",
     formatFont(font1)
