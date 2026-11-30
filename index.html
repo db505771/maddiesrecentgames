@@ -8,10 +8,6 @@
 />
 <title>Continue Playing</title>
 <style>
-:root{
-  --font1:Arial, sans-serif;
-  --font2:sans-serif;
-}
 html,
 body{
   margin:0;
@@ -20,7 +16,7 @@ body{
   overflow:hidden;
   background:transparent;
   color:white;
-  font-family:var(--font1),var(--font2);
+  font-family:Arial, sans-serif;
 }
 /* PAGE */
 .page{
@@ -200,92 +196,6 @@ select option{
   <div class="gamesRow" id="gamesRow"></div>
 </div>
 <script>
-/* URL FONT CUSTOMIZATION */
-function getFont(value,fallback){
-  if(!value) return fallback;
-  try{
-    value=decodeURIComponent(
-      value.trim().replace(/\+/g," ")
-    );
-  }catch(e){
-    return fallback;
-  }
-  if(!value || /[;{}<>]/.test(value)){
-    return fallback;
-  }
-  return value;
-}
-function isGenericFont(font){
-  return [
-    "serif",
-    "sans-serif",
-    "monospace",
-    "cursive",
-    "fantasy",
-    "system-ui",
-    "ui-serif",
-    "ui-sans-serif",
-    "ui-monospace",
-    "ui-rounded",
-    "emoji",
-    "math",
-    "fangsong"
-  ].includes(font.toLowerCase());
-}
-function resolveFont(font){
-  /* Use a real font for the generic cursive option */
-  if(font.toLowerCase()==="cursive"){
-    return "Dancing Script";
-  }
-  return font;
-}
-function loadGoogleFont(font){
-  const resolved=resolveFont(font);
-  if(isGenericFont(font)){
-    return;
-  }
-  const encoded=encodeURIComponent(resolved)
-    .replace(/%20/g,"+");
-  const id="google-font-"+encoded;
-  if(document.getElementById(id)){
-    return;
-  }
-  const link=document.createElement("link");
-  link.id=id;
-  link.rel="stylesheet";
-  link.href=
-    "https://fonts.googleapis.com/css2?family="+
-    encoded+
-    "&display=swap";
-  document.head.appendChild(link);
-}
-function formatFont(font){
-  const resolved=resolveFont(font);
-  if(isGenericFont(font)){
-    return resolved;
-  }
-  return '"'+
-    resolved.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+
-    '"';
-}
-function applyURLFonts(){
-  const hash=window.location.hash.replace(/^#/,"");
-  const values=hash.split("/");
-  const font1=getFont(values[4],"Arial");
-  const font2=getFont(values[5],"sans-serif");
-  loadGoogleFont(font1);
-  loadGoogleFont(font2);
-  document.documentElement.style.setProperty(
-    "--font1",
-    formatFont(font1)
-  );
-  document.documentElement.style.setProperty(
-    "--font2",
-    formatFont(font2)
-  );
-}
-applyURLFonts();
-window.addEventListener("hashchange",applyURLFonts);
 const API = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
 let games = [];
 let userChangedFilter = false;
