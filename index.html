@@ -46,8 +46,8 @@ body{
 }
 /* TOGGLE */
 select{
-  flex:0 0 48px;
-  width:48px;
+  flex:0 0 6ch;
+  width:6ch;
   appearance:none;
   -webkit-appearance:none;
   -moz-appearance:none;
@@ -63,9 +63,10 @@ select{
   font-weight:600;
   text-align:left;
   text-align-last:left;
+  white-space:nowrap;
+  overflow:hidden;
   outline:none;
   cursor:pointer;
-  flex-shrink:0;
   display:inline-block;
   box-sizing:border-box;
   background:linear-gradient(90deg,var(--color3) 0%,var(--color4) 100%);
@@ -466,4 +467,3 @@ setInterval(loadGames,60000);
 </script>
 </body>
 </html>
-
