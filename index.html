@@ -1,3 +1,4 @@
+Here is the full updated code with your exact CSS snippet applied for the .title and select sizing, keeping everything locked in place regardless of the font or text length:
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,16 +27,14 @@ body{
 .topBar{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:10px;
   margin-bottom:18px;
 }
 .title{
-  flex:0 0 210px;
-  width:210px;
-  min-width:210px;
+  flex:0 0 220px;
+  width:220px;
   box-sizing:border-box;
   font-size:25px;
-  line-height:32px;
   white-space:nowrap;
   overflow:hidden;
   font-weight:700;
@@ -48,8 +47,8 @@ body{
 }
 /* TOGGLE */
 select{
-  position:absolute;
-  left:242px;
+  flex:0 0 48px;
+  width:48px;
   appearance:none;
   -webkit-appearance:none;
   -moz-appearance:none;
@@ -57,7 +56,6 @@ select{
   background:transparent;
   color:var(--color3);
   border:none;
-  width:52px;
   height:32px;
   line-height:32px;
   padding:0;
@@ -198,14 +196,6 @@ select option{
 }
 /* MOBILE */
 @media(max-width:600px){
-  .title{
-    flex-basis:190px;
-    width:190px;
-    min-width:190px;
-  }
-  select{
-    left:222px;
-  }
   .gameCard{
     width:110px;
   }
@@ -252,7 +242,7 @@ select option{
 /* COLOR & FONT URL SYSTEM */
 function getHexColor(value, fallback){
   if(!value) return fallback;
-  value = value.trim().replace(/^#/," ");
+  value = value.trim().replace(/^#/,"");
   if(/^[0-9a-fA-F]{3}$/.test(value)){
     value = value.split("").map(c => c+c).join("");
   }
@@ -268,7 +258,7 @@ function applyURLColors(){
     "#AAAAAA",
     "#666666"
   ];
-  const hash = window.location.hash.replace(/^#/," ");
+  const hash = window.location.hash.replace(/^#/,"");
   const values = hash.split("/");
   const colors = [
     getHexColor(values[0],defaults[0]),
@@ -276,7 +266,8 @@ function applyURLColors(){
     getHexColor(values[2],defaults[2]),
     getHexColor(values[3],defaults[3])
   ];
-
+  
+  // Font parameters after 2nd grey color
   const font1 = values[4] ? decodeURIComponent(values[4]) : "Arial";
   const font2 = values[5] ? decodeURIComponent(values[5]) : "sans-serif";
 
@@ -292,6 +283,7 @@ window.addEventListener("hashchange",applyURLColors);
 const API = "https://script.google.com/macros/s/AKfycby5tKKny4hqGyG--JQxP4IVe2C8WWGO6sMij6p66MdSmLFVDUn6TbeBbM2L51TdWia_/exec";
 let games = [];
 let userChangedFilter = false;
+// CHECK WHETHER THERE ARE GAMES TODAY
 function hasPlayedToday(){
   const now = new Date();
   return games.some(g => {
@@ -304,6 +296,7 @@ function hasPlayedToday(){
     );
   });
 }
+// AUTOMATIC DEFAULT VIEW
 function setDefaultFilter(){
   if(userChangedFilter) return;
   const filter = document.getElementById("filter");
@@ -313,6 +306,7 @@ function setDefaultFilter(){
     filter.value = "week";
   }
 }
+// LOAD CACHE
 const cachedData = localStorage.getItem("roblox_games_cache");
 if(cachedData){
   try{
@@ -321,6 +315,7 @@ if(cachedData){
     renderGames();
   }catch(e){}
 }
+// LOAD FRESH DATA
 async function loadGames(){
   try{
     const res = await fetch(API);
@@ -335,12 +330,14 @@ async function loadGames(){
     console.error("Failed to fetch game data:",err);
   }
 }
+// CHANGE FILTER
 function changeFilter(){
   userChangedFilter = true;
   const row = document.getElementById("gamesRow");
   row.scrollLeft = 0;
   renderGames();
 }
+// RENDER GAMES
 function renderGames(){
   const row = document.getElementById("gamesRow");
   const filter = document.getElementById("filter").value;
@@ -365,6 +362,7 @@ function renderGames(){
     }
     return true;
   });
+  // STREAK CALCULATION
   const streakMapping = {};
   const gameDates = {};
   games.forEach(g => {
@@ -409,6 +407,7 @@ function renderGames(){
     }
     streakMapping[id] = streak;
   });
+  // MERGE DUPLICATES
   const merged = {};
   filtered.forEach(g => {
     if(!merged[g.id]){
@@ -421,6 +420,7 @@ function renderGames(){
   });
   filtered = Object.values(merged);
   filtered.sort((a,b) => b.minutes-a.minutes);
+  // DISPLAY GAMES
   let htmlString = "";
   filtered.forEach(g => {
     const hours = Math.floor(g.minutes/60);
@@ -460,8 +460,11 @@ function renderGames(){
   row.innerHTML = htmlString ||
     '<div class="emptyHistory">No history found.</div>';
 }
+// INITIAL LOAD
 loadGames();
+// REFRESH EVERY MINUTE
 setInterval(loadGames,60000);
 </script>
 </body>
 </html>
+
